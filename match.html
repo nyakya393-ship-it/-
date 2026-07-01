@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Result</title>
+
+<style>
+body{
+  margin:0;
+  font-family:sans-serif;
+  background:#000;
+  color:white;
+}
+
+.bg{
+  position:fixed;
+  inset:0;
+  background:radial-gradient(circle,#ff4fd8,#00ffd5,#000);
+  filter:blur(80px);
+  opacity:.3;
+  z-index:-1;
+}
+
+.wrap{
+  height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+}
+
+.card{
+  width:90%;
+  max-width:500px;
+  padding:24px;
+  border-radius:24px;
+  background:rgba(0,0,0,.6);
+  backdrop-filter:blur(10px);
+  text-align:center;
+}
+
+.status{
+  font-size:48px;
+  font-weight:bold;
+}
+
+.win{color:#00ff99}
+.lose{color:#ff4d4d}
+
+.stats{
+  display:flex;
+  justify-content:space-around;
+  margin-top:20px;
+}
+
+.num{
+  font-size:28px;
+  font-weight:bold;
+}
+</style>
+</head>
+
+<body>
+
+<div class="bg"></div>
+
+<div class="wrap">
+<div id="view" class="card"></div>
+</div>
+
+<script>
+let data = JSON.parse(localStorage.getItem("splatoon_data")||"[]");
+let id = new URLSearchParams(location.search).get("id");
+let m = data[id];
+
+view.innerHTML = m ? `
+  <div class="status ${m.r}">
+    ${m.r==="win"?"WIN!":"LOSE"}
+  </div>
+
+  <h2>${m.weapon}</h2>
+  ${m.rule} ｜ ${m.stage}
+
+  <div class="stats">
+    <div>🔫<div class="num">${m.k}</div></div>
+    <div>💀<div class="num">${m.d}</div></div>
+    <div>🟢<div class="num">${m.paint}</div></div>
+  </div>
+
+  <p>${m.memo||""}</p>
+`:"no data";
+</script>
+
+</body>
+</html>
