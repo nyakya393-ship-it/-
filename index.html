@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Splatoon Analytics</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+body {
+  margin: 0;
+  font-family: "Arial Rounded MT Bold", sans-serif;
+  background: radial-gradient(circle at top, #0b0b0b, #000);
+  color: white;
+  padding: 20px;
+}
+
+h1 {
+  text-align: center;
+  color: #ff4fd8;
+  text-shadow: 0 0 15px #ff4fd8;
+}
+
+/* ダッシュボード */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin: 20px 0;
+}
+
+.card {
+  background: rgba(255,255,255,0.06);
+  border-radius: 16px;
+  padding: 14px;
+  border: 1px solid rgba(255,255,255,0.1);
+}
+
+/* 入力 */
+input, select {
+  padding: 10px;
+  margin: 5px;
+  border-radius: 10px;
+  border: none;
+  background: #1a1a1a;
+  color: white;
+}
+
+button {
+  padding: 12px;
+  background: linear-gradient(135deg,#ff4fd8,#00ffd5);
+  border: none;
+  border-radius: 999px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+/* リスト */
+.list .card {
+  margin: 10px 0;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.list .card:hover {
+  transform: scale(1.02);
+  box-shadow: 0 0 20px rgba(255,79,216,0.2);
+}
+
+/* ステータス */
+.win { color:#00ff99; }
+.lose { color:#ff4d4d; }
+
+.big {
+  font-size: 22px;
+  font-weight: bold;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🎮 SPLATOON ANALYTICS</h1>
+
+<div class="grid">
+  <div class="card">勝率<div id="rate" class="big">0%</div></div>
+  <div class="card">試合数<div id="count" class="big">0</div></div>
+  <div class="card">K/D<div id="kd" class="big">0</div></div>
+  <div class="card">平均塗り<div id="paintAvg" class="big">0</div></div>
+</div>
+
+<h2>入力</h2>
+
+<input id="weapon" placeholder="ブキ">
+<input id="stage" placeholder="ステージ">
+
+<select id="rule">
+  <option>ナワバリ</option>
+  <option>ガチエリア</option>
+  <option>ガチヤグラ</option>
+  <option>ガチホコ</option>
+  <option>ガチアサリ</option>
+</select>
+
+<input id="kills" type="number" placeholder="キル">
+<input id="deaths" type="number" placeholder="デス">
+<input id="paint" type="number" placeholder="塗り">
+
+<select id="result">
+  <option value="win">WIN</option>
+  <option value="lose">LOSE</option>
+</select>
+
+<input id="memo" placeholder="メモ">
+
+<button onclick="addMatch()">追加</button>
+
+<h2>📊 グラフ</h2>
+<canvas id="chart"></canvas>
+
+<h2>📋 バトル</h2>
+<div id="list"></div>
+
+<script>
+let data = JSON.parse(localStorage.getItem("splatoon_data") || "[]");
+
+function addMatch() {
+  data.push({
+    weapon: weapon.value,
+    stage: stage.value,
+    rule: rule.value,
+    k: +kills.value,
+    d: +deaths.value,
+    paint: +paint.value,
+    r: result.value,
+    memo: memo.value
+  });
+
+  localStorage.setItem("splatoon_data", JSON.stringify(data));
+  render();
+}
+
+function render() {
+  let win=0,k=0,d=0,p=0;
+
+  list.innerHTML="";
+
+  data.forEach((m,i)=>{
+    if(m.r==="win") win++;
+    k+=m.k; d+=m.d; p+=m.paint;
+
+    list.innerHTML += `
+      <a href="match.html?id=${i}">
+        <div class="card">
+          <b>${m.weapon}</b> ｜ ${m.rule}<br>
+          ${m.stage}<br>
+          🔫 ${m.k} / 💀 ${m.d} ｜ 🟢 ${m.paint}p<br>
+          <b class="${m.r}">${m.r}</b>
+        </div>
+      </a>
+    `;
+  });
+
+  rate.textContent = data.length ? (win/data.length*100).toFixed(1)+"%" : "0%";
+  count.textContent = data.length;
+  kd.textContent = d ? (k/d).toFixed(2) : k;
+  paintAvg.textContent = data.length ? (p/data.length).toFixed(0) : 0;
+
+  new Chart(chart, {
+    type:"doughnut",
+    data:{
+      labels:["WIN","LOSE"],
+      datasets:[{
+        data:[win,data.length-win],
+        backgroundColor:["#00ff99","#ff4d4d"]
+      }]
+    }
+  });
+}
+
+render();
+</script>
+
+</body>
+</html>
